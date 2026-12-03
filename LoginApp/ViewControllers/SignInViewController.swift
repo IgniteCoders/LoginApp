@@ -7,6 +7,8 @@
 
 import UIKit
 import FirebaseAuth
+import FirebaseCore
+import GoogleSignIn
 
 class SignInViewController: UIViewController {
     
@@ -42,6 +44,48 @@ class SignInViewController: UIViewController {
         Auth.auth().signIn(withEmail: username, password: password) { [unowned self] authResult, error in
             if let error = error {
                 // Mostrar error al usuario
+                print(error.localizedDescription)
+                return
+            }
+            
+            // Navegar a la Home
+            print("User signed in succesfully")
+            performSegue(withIdentifier: "NavigateToHome", sender: nil)
+        }
+    }
+    
+    @IBAction func signInWithGoogle(_ sender: Any) {
+        guard let clientID = FirebaseApp.app()?.options.clientID else { return }
+        
+        // Create Google Sign In configuration object.
+        let config = GIDConfiguration(clientID: clientID)
+        GIDSignIn.sharedInstance.configuration = config
+        
+        // Start the sign in flow!
+        GIDSignIn.sharedInstance.signIn(withPresenting: self) { result, error in
+            if let error = error {
+                // TODO: Mostrar error al usuario
+                print(error.localizedDescription)
+                return
+            }
+            
+            guard let user = result?.user,
+                  let idToken = user.idToken?.tokenString
+                    else {
+                print("Cannot retrieve user token")
+                return
+            }
+            
+            let credential = GoogleAuthProvider.credential(withIDToken: idToken,
+                                                           accessToken: user.accessToken.tokenString)
+            self.signIn(with: credential)
+        }
+    }
+    
+    func signIn(with credential: AuthCredential) {
+        Auth.auth().signIn(with: credential) { [unowned self] result, error in
+            if let error = error {
+                // TODO: Mostrar error al usuario
                 print(error.localizedDescription)
                 return
             }
