@@ -21,6 +21,10 @@ class SignInViewController: UIViewController {
         super.viewDidLoad()
         // Do any additional setup after loading the view.
         
+        if Auth.auth().currentUser != nil {
+            navigateToHome()
+        }
+        
         keyboardConstraint.isActive = false
         registerForKeyboardNotifications()
     }
@@ -50,7 +54,7 @@ class SignInViewController: UIViewController {
             
             // Navegar a la Home
             print("User signed in succesfully")
-            performSegue(withIdentifier: "NavigateToHome", sender: nil)
+            navigateToHome()
         }
     }
     
@@ -92,8 +96,12 @@ class SignInViewController: UIViewController {
             
             // Navegar a la Home
             print("User signed in succesfully")
-            performSegue(withIdentifier: "NavigateToHome", sender: nil)
+            navigateToHome()
         }
+    }
+    
+    func navigateToHome() {
+        performSegue(withIdentifier: "NavigateToHome", sender: nil)
     }
 }
 
